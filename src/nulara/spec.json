@@ -24561,7 +24561,7 @@
             },
             {
               "argument": "record_id",
-              "description": null,
+              "description": "The record the passport was published from. Required for a passport published from a record; omit it only for one published without a record, otherwise the passport is not found.",
               "location": "query",
               "name": "record_id",
               "option": "record-id",
@@ -25209,7 +25209,7 @@
               },
               {
                 "argument": "record_id",
-                "description": null,
+                "description": "The record the passport was published from. Required for a passport published from a record; omit it only for one published without a record, otherwise the passport is not found.",
                 "name": "record_id",
                 "option": "record-id",
                 "required": false,
@@ -25436,7 +25436,7 @@
               },
               {
                 "argument": "record_id",
-                "description": null,
+                "description": "The record the passport was published from. Required for a passport published from a record; omit it only for one published without a record, otherwise the passport is not found.",
                 "name": "record_id",
                 "option": "record-id",
                 "required": false,
@@ -41476,7 +41476,7 @@
       ]
     }
   ],
-  "openapi_sha256": "c39379c4d970e2fafe3e5d477d602fc63f9029d654bd730cd438fa043d3a8f6a",
+  "openapi_sha256": "879df5f157fcc76fd98a08f0495c310300ff4b71fca931faf9241b1079e906d2",
   "operation_count": 444,
   "product": "nulara",
   "security_scheme": "NularaPersonalAccessToken"
