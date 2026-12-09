@@ -4359,6 +4359,172 @@
             "application/json"
           ],
           "summary": "Get Workspace Billing"
+        },
+        {
+          "body": {
+            "content_type": "application/json",
+            "properties": [
+              {
+                "argument": "monthly_limit_usd",
+                "description": null,
+                "name": "monthly_limit_usd",
+                "option": "monthly-limit-usd",
+                "required": true,
+                "schema": {
+                  "kind": "decimal",
+                  "minimum": 0.0,
+                  "nullable": false,
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,6}|(?=[\\d.]{1,9}0*$)\\d{0,6}\\.\\d{0,2}0*$)"
+                },
+                "sensitive": false
+              }
+            ],
+            "required": true,
+            "schema": {
+              "properties": {
+                "monthly_limit_usd": {
+                  "anyOf": [
+                    {
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
+                    {
+                      "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,6}|(?=[\\d.]{1,9}0*$)\\d{0,6}\\.\\d{0,2}0*$)",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "monthly_limit_usd"
+              ],
+              "type": "object"
+            },
+            "structured": true
+          },
+          "dangerous": true,
+          "description": "Approve a finite monthly limit for AI usage after personal credits run out.",
+          "method": "PATCH",
+          "name": "update-workspace-extra-ai-budget",
+          "operation_id": "update_workspace_extra_ai_budget",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/ai-budget",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Update Workspace Extra Ai Budget"
+        },
+        {
+          "body": {
+            "content_type": "application/json",
+            "properties": [
+              {
+                "argument": "approved_seats",
+                "description": null,
+                "name": "approved_seats",
+                "option": "approved-seats",
+                "required": true,
+                "schema": {
+                  "format": null,
+                  "kind": "integer",
+                  "minimum": 1.0,
+                  "nullable": false
+                },
+                "sensitive": false
+              },
+              {
+                "argument": "expected_seat_price_minor_units",
+                "description": null,
+                "name": "expected_seat_price_minor_units",
+                "option": "expected-seat-price-minor-units",
+                "required": true,
+                "schema": {
+                  "exclusiveMinimum": 0.0,
+                  "format": null,
+                  "kind": "integer",
+                  "nullable": false
+                },
+                "sensitive": false
+              },
+              {
+                "argument": "expected_currency",
+                "description": null,
+                "name": "expected_currency",
+                "option": "expected-currency",
+                "required": true,
+                "schema": {
+                  "format": null,
+                  "kind": "string",
+                  "maxLength": 3,
+                  "minLength": 3,
+                  "nullable": false
+                },
+                "sensitive": false
+              },
+              {
+                "argument": "expected_interval",
+                "description": "Billing cycle interval.",
+                "name": "expected_interval",
+                "option": "expected-interval",
+                "required": true,
+                "schema": {
+                  "kind": "enum",
+                  "nullable": false,
+                  "values": [
+                    "MONTHLY",
+                    "YEARLY"
+                  ]
+                },
+                "sensitive": false
+              }
+            ],
+            "required": true,
+            "schema": {
+              "properties": {
+                "approved_seats": {
+                  "minimum": 1.0,
+                  "type": "integer"
+                },
+                "expected_currency": {
+                  "maxLength": 3,
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "expected_interval": {
+                  "enum": [
+                    "MONTHLY",
+                    "YEARLY"
+                  ],
+                  "type": "string"
+                },
+                "expected_seat_price_minor_units": {
+                  "exclusiveMinimum": 0.0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "approved_seats",
+                "expected_seat_price_minor_units",
+                "expected_currency",
+                "expected_interval"
+              ],
+              "type": "object"
+            },
+            "structured": true
+          },
+          "dangerous": true,
+          "description": "Change the number of seats the owner has approved for membership.",
+          "method": "PATCH",
+          "name": "update-workspace-seats",
+          "operation_id": "update_workspace_seats",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/seats",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Update Workspace Seats"
         }
       ]
     },
@@ -24561,7 +24727,7 @@
             },
             {
               "argument": "record_id",
-              "description": null,
+              "description": "The record the passport was published from. Required for a passport published from a record; omit it only for one published without a record, otherwise the passport is not found.",
               "location": "query",
               "name": "record_id",
               "option": "record-id",
@@ -25209,7 +25375,7 @@
               },
               {
                 "argument": "record_id",
-                "description": null,
+                "description": "The record the passport was published from. Required for a passport published from a record; omit it only for one published without a record, otherwise the passport is not found.",
                 "name": "record_id",
                 "option": "record-id",
                 "required": false,
@@ -25436,7 +25602,7 @@
               },
               {
                 "argument": "record_id",
-                "description": null,
+                "description": "The record the passport was published from. Required for a passport published from a record; omit it only for one published without a record, otherwise the passport is not found.",
                 "name": "record_id",
                 "option": "record-id",
                 "required": false,
@@ -41476,8 +41642,8 @@
       ]
     }
   ],
-  "openapi_sha256": "c39379c4d970e2fafe3e5d477d602fc63f9029d654bd730cd438fa043d3a8f6a",
-  "operation_count": 444,
+  "openapi_sha256": "d0c6787a147cf637f75c586ad7db19230c706c8346867fca47cf279f5cb109aa",
+  "operation_count": 446,
   "product": "nulara",
   "security_scheme": "NularaPersonalAccessToken"
 }
