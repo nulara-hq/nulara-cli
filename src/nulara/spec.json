@@ -4359,6 +4359,172 @@
             "application/json"
           ],
           "summary": "Get Workspace Billing"
+        },
+        {
+          "body": {
+            "content_type": "application/json",
+            "properties": [
+              {
+                "argument": "monthly_limit_usd",
+                "description": null,
+                "name": "monthly_limit_usd",
+                "option": "monthly-limit-usd",
+                "required": true,
+                "schema": {
+                  "kind": "decimal",
+                  "minimum": 0.0,
+                  "nullable": false,
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,6}|(?=[\\d.]{1,9}0*$)\\d{0,6}\\.\\d{0,2}0*$)"
+                },
+                "sensitive": false
+              }
+            ],
+            "required": true,
+            "schema": {
+              "properties": {
+                "monthly_limit_usd": {
+                  "anyOf": [
+                    {
+                      "minimum": 0.0,
+                      "type": "number"
+                    },
+                    {
+                      "pattern": "^(?!^[-+.]*$)[+-]?0*(?:\\d{0,6}|(?=[\\d.]{1,9}0*$)\\d{0,6}\\.\\d{0,2}0*$)",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "monthly_limit_usd"
+              ],
+              "type": "object"
+            },
+            "structured": true
+          },
+          "dangerous": true,
+          "description": "Approve a finite monthly limit for AI usage after personal credits run out.",
+          "method": "PATCH",
+          "name": "update-workspace-extra-ai-budget",
+          "operation_id": "update_workspace_extra_ai_budget",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/ai-budget",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Update Workspace Extra Ai Budget"
+        },
+        {
+          "body": {
+            "content_type": "application/json",
+            "properties": [
+              {
+                "argument": "approved_seats",
+                "description": null,
+                "name": "approved_seats",
+                "option": "approved-seats",
+                "required": true,
+                "schema": {
+                  "format": null,
+                  "kind": "integer",
+                  "minimum": 1.0,
+                  "nullable": false
+                },
+                "sensitive": false
+              },
+              {
+                "argument": "expected_seat_price_minor",
+                "description": null,
+                "name": "expected_seat_price_minor",
+                "option": "expected-seat-price-minor",
+                "required": true,
+                "schema": {
+                  "exclusiveMinimum": 0.0,
+                  "format": null,
+                  "kind": "integer",
+                  "nullable": false
+                },
+                "sensitive": false
+              },
+              {
+                "argument": "expected_currency",
+                "description": null,
+                "name": "expected_currency",
+                "option": "expected-currency",
+                "required": true,
+                "schema": {
+                  "format": null,
+                  "kind": "string",
+                  "maxLength": 3,
+                  "minLength": 3,
+                  "nullable": false
+                },
+                "sensitive": false
+              },
+              {
+                "argument": "expected_interval",
+                "description": "Billing cycle interval.",
+                "name": "expected_interval",
+                "option": "expected-interval",
+                "required": true,
+                "schema": {
+                  "kind": "enum",
+                  "nullable": false,
+                  "values": [
+                    "MONTHLY",
+                    "YEARLY"
+                  ]
+                },
+                "sensitive": false
+              }
+            ],
+            "required": true,
+            "schema": {
+              "properties": {
+                "approved_seats": {
+                  "minimum": 1.0,
+                  "type": "integer"
+                },
+                "expected_currency": {
+                  "maxLength": 3,
+                  "minLength": 3,
+                  "type": "string"
+                },
+                "expected_interval": {
+                  "enum": [
+                    "MONTHLY",
+                    "YEARLY"
+                  ],
+                  "type": "string"
+                },
+                "expected_seat_price_minor": {
+                  "exclusiveMinimum": 0.0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "approved_seats",
+                "expected_seat_price_minor",
+                "expected_currency",
+                "expected_interval"
+              ],
+              "type": "object"
+            },
+            "structured": true
+          },
+          "dangerous": true,
+          "description": "Change the number of seats the owner has approved for membership.",
+          "method": "PATCH",
+          "name": "update-workspace-seats",
+          "operation_id": "update_workspace_seats",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/seats",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Update Workspace Seats"
         }
       ]
     },
@@ -12134,7 +12300,7 @@
         {
           "body": null,
           "dangerous": false,
-          "description": "List inbox messages for the current user in their default workspace.",
+          "description": "List inbox messages for the current user in their default workspace.\n\n`search` narrows the list to messages whose kind is one of\n`search_kinds` or whose written values (an address, a name) contain\nevery word of it. The server stores no words, so the client sends as\n`search_kinds` the kinds whose title in the reader's language matches.",
           "method": "GET",
           "name": "list-messages",
           "operation_id": "list_inbox_messages",
@@ -12196,6 +12362,38 @@
               "location": "query",
               "name": "kinds",
               "option": "kinds",
+              "required": false,
+              "schema": {
+                "items": {
+                  "format": null,
+                  "kind": "string",
+                  "nullable": false
+                },
+                "kind": "array",
+                "maxItems": 100,
+                "nullable": true
+              }
+            },
+            {
+              "argument": "search",
+              "description": null,
+              "location": "query",
+              "name": "search",
+              "option": "search",
+              "required": false,
+              "schema": {
+                "format": null,
+                "kind": "string",
+                "maxLength": 100,
+                "nullable": true
+              }
+            },
+            {
+              "argument": "search_kinds",
+              "description": null,
+              "location": "query",
+              "name": "search_kinds",
+              "option": "search-kinds",
               "required": false,
               "schema": {
                 "items": {
@@ -41476,8 +41674,8 @@
       ]
     }
   ],
-  "openapi_sha256": "879df5f157fcc76fd98a08f0495c310300ff4b71fca931faf9241b1079e906d2",
-  "operation_count": 444,
+  "openapi_sha256": "6156f4be6d6f9fe39f15c748d29388ff0e57d739f4c6e27067da8717f4d1c66a",
+  "operation_count": 446,
   "product": "nulara",
   "security_scheme": "NularaPersonalAccessToken"
 }
