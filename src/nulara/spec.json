@@ -4333,6 +4333,69 @@
         {
           "body": {
             "content_type": "application/json",
+            "properties": [],
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "comment": {
+                      "anyOf": [
+                        {
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "feedback": {
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "unused",
+                            "too_expensive",
+                            "missing_features",
+                            "too_complex",
+                            "low_quality",
+                            "switched_service",
+                            "customer_service",
+                            "other"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "structured": false
+          },
+          "dangerous": true,
+          "description": "Cancel a Stripe subscription at the end of its period.\n\nThe plan stays until then; nothing is refunded or invoiced. The optional\nreason and comment go to Stripe as the cancellation's details.",
+          "method": "POST",
+          "name": "cancel-workspace-subscription",
+          "operation_id": "cancel_workspace_subscription",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/cancellation",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Cancel Workspace Subscription"
+        },
+        {
+          "body": {
+            "content_type": "application/json",
             "properties": [
               {
                 "argument": "plan",
@@ -4367,6 +4430,19 @@
                   ]
                 },
                 "sensitive": false
+              },
+              {
+                "argument": "proration_date",
+                "description": null,
+                "name": "proration_date",
+                "option": "proration-date",
+                "required": false,
+                "schema": {
+                  "format": "date-time",
+                  "kind": "string",
+                  "nullable": true
+                },
+                "sensitive": false
               }
             ],
             "required": true,
@@ -4387,6 +4463,17 @@
                     "Ultra"
                   ],
                   "type": "string"
+                },
+                "proration_date": {
+                  "anyOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -4510,9 +4597,37 @@
           "summary": "Create Workspace Checkout Session"
         },
         {
-          "body": null,
+          "body": {
+            "content_type": "application/json",
+            "properties": [],
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "flow": {
+                      "anyOf": [
+                        {
+                          "const": "payment_method_update",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "structured": false
+          },
           "dangerous": true,
-          "description": "Open the Stripe customer portal: payment method, invoices, billing\ndetails and cancellation at the period end.",
+          "description": "Open the Stripe customer portal: payment method, invoices, billing\ndetails and cancellation at the period end.\n\nWith `flow` `payment_method_update` it opens on adding a payment method\nalone, which becomes the one renewals charge, and returns once it is saved.",
           "method": "POST",
           "name": "create-workspace-portal-session",
           "operation_id": "create_workspace_portal_session",
@@ -4568,6 +4683,115 @@
             "application/json"
           ],
           "summary": "Get Workspace Billing"
+        },
+        {
+          "body": null,
+          "dangerous": false,
+          "description": "Preview what a plan, interval or seat change of a Stripe subscription\nwould invoice today, and what each period costs after it.\n\nEach parameter left out keeps the booked value. Send the answer's\n`proration_date` with the change (`PATCH /workspace/plan` or\n`/workspace/seats`) so it charges what was shown.",
+          "method": "GET",
+          "name": "get-workspace-change-preview",
+          "operation_id": "get_workspace_change_preview",
+          "pagination": null,
+          "parameters": [
+            {
+              "argument": "plan",
+              "description": null,
+              "location": "query",
+              "name": "plan",
+              "option": "plan",
+              "required": false,
+              "schema": {
+                "kind": "enum",
+                "nullable": true,
+                "values": [
+                  "Starter",
+                  "Pro",
+                  "Max",
+                  "Ultra"
+                ]
+              }
+            },
+            {
+              "argument": "interval",
+              "description": null,
+              "location": "query",
+              "name": "interval",
+              "option": "interval",
+              "required": false,
+              "schema": {
+                "kind": "enum",
+                "nullable": true,
+                "values": [
+                  "MONTHLY",
+                  "YEARLY"
+                ]
+              }
+            },
+            {
+              "argument": "seats",
+              "description": null,
+              "location": "query",
+              "name": "seats",
+              "option": "seats",
+              "required": false,
+              "schema": {
+                "format": null,
+                "kind": "integer",
+                "minimum": 1,
+                "nullable": true
+              }
+            }
+          ],
+          "path": "/billing/workspace/change-preview",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Get Workspace Change Preview"
+        },
+        {
+          "body": null,
+          "dangerous": false,
+          "description": "The payment method a Stripe subscription's renewal charges; `null` if\nnone is on file.",
+          "method": "GET",
+          "name": "get-workspace-payment-method",
+          "operation_id": "get_workspace_payment_method",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/payment-method",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Get Workspace Payment Method"
+        },
+        {
+          "body": null,
+          "dangerous": false,
+          "description": "The workspace's issued Stripe invoices, newest first, at most 24.",
+          "method": "GET",
+          "name": "list-workspace-invoices",
+          "operation_id": "list_workspace_invoices",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/invoices",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "List Workspace Invoices"
+        },
+        {
+          "body": null,
+          "dangerous": true,
+          "description": "Take back a Stripe subscription's scheduled cancellation while it runs.",
+          "method": "DELETE",
+          "name": "resume-workspace-subscription",
+          "operation_id": "resume_workspace_subscription",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/cancellation",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Resume Workspace Subscription"
         },
         {
           "body": null,
@@ -4715,6 +4939,19 @@
                   ]
                 },
                 "sensitive": false
+              },
+              {
+                "argument": "proration_date",
+                "description": null,
+                "name": "proration_date",
+                "option": "proration-date",
+                "required": false,
+                "schema": {
+                  "format": "date-time",
+                  "kind": "string",
+                  "nullable": true
+                },
+                "sensitive": false
               }
             ],
             "required": true,
@@ -4739,6 +4976,17 @@
                 "expected_seat_price_minor_units": {
                   "exclusiveMinimum": 0.0,
                   "type": "integer"
+                },
+                "proration_date": {
+                  "anyOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -41880,8 +42128,8 @@
       ]
     }
   ],
-  "openapi_sha256": "bc438cd06de1850c59c1a15cc23eb3f59fd0e4eb4cd0bd0785e3854fcb7ef17e",
-  "operation_count": 451,
+  "openapi_sha256": "4718e7ebcb0c0bab3272399cc20f4928e43e5bba85fb9bb827768e5c54d45f65",
+  "operation_count": 456,
   "product": "nulara",
   "security_scheme": "NularaPersonalAccessToken"
 }
