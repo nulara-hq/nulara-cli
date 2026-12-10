@@ -4434,10 +4434,10 @@
                 "sensitive": false
               },
               {
-                "argument": "expected_seat_price_minor",
+                "argument": "expected_seat_price_minor_units",
                 "description": null,
-                "name": "expected_seat_price_minor",
-                "option": "expected-seat-price-minor",
+                "name": "expected_seat_price_minor_units",
+                "option": "expected-seat-price-minor-units",
                 "required": true,
                 "schema": {
                   "exclusiveMinimum": 0.0,
@@ -4498,14 +4498,14 @@
                   ],
                   "type": "string"
                 },
-                "expected_seat_price_minor": {
+                "expected_seat_price_minor_units": {
                   "exclusiveMinimum": 0.0,
                   "type": "integer"
                 }
               },
               "required": [
                 "approved_seats",
-                "expected_seat_price_minor",
+                "expected_seat_price_minor_units",
                 "expected_currency",
                 "expected_interval"
               ],
@@ -24836,6 +24836,93 @@
           "summary": "Get Passport Publication"
         },
         {
+          "body": null,
+          "dangerous": false,
+          "description": "Get the passport publication of one exact subject, or null while it has none.\n\nA product carries a passport without a record, one per record, and one per\nitem, so a page of the product's publications can miss the one a surface\nstands for. The subject is unique per workspace, so this answers exactly.\nA subject without a passport is the usual state of a new one, so it is a\nsuccessful `null`; only an unknown product or item fails.",
+          "method": "GET",
+          "name": "get-by-subject",
+          "operation_id": "get_passport_publication_by_subject",
+          "pagination": null,
+          "parameters": [
+            {
+              "argument": "subject_level",
+              "description": null,
+              "location": "query",
+              "name": "subject_level",
+              "option": "subject-level",
+              "required": true,
+              "schema": {
+                "kind": "enum",
+                "nullable": false,
+                "values": [
+                  "product",
+                  "batch",
+                  "item"
+                ]
+              }
+            },
+            {
+              "argument": "product_id",
+              "description": null,
+              "location": "query",
+              "name": "product_id",
+              "option": "product-id",
+              "required": false,
+              "schema": {
+                "format": "uuid",
+                "kind": "string",
+                "nullable": true
+              }
+            },
+            {
+              "argument": "item_id",
+              "description": null,
+              "location": "query",
+              "name": "item_id",
+              "option": "item-id",
+              "required": false,
+              "schema": {
+                "format": "uuid",
+                "kind": "string",
+                "nullable": true
+              }
+            },
+            {
+              "argument": "batch_number",
+              "description": null,
+              "location": "query",
+              "name": "batch_number",
+              "option": "batch-number",
+              "required": false,
+              "schema": {
+                "format": null,
+                "kind": "string",
+                "maxLength": 255,
+                "minLength": 1,
+                "nullable": true
+              }
+            },
+            {
+              "argument": "record_id",
+              "description": "The record the passport was published from. Required for a passport published from a record; omit it only for one published without a record, otherwise the passport is not found.",
+              "location": "query",
+              "name": "record_id",
+              "option": "record-id",
+              "required": false,
+              "schema": {
+                "format": "uuid",
+                "kind": "string",
+                "nullable": true
+              }
+            }
+          ],
+          "path": "/passport-publications/by-subject",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Get Passport Publication By Subject"
+        },
+        {
           "body": {
             "content_type": "application/json",
             "properties": [
@@ -41674,8 +41761,8 @@
       ]
     }
   ],
-  "openapi_sha256": "6156f4be6d6f9fe39f15c748d29388ff0e57d739f4c6e27067da8717f4d1c66a",
-  "operation_count": 446,
+  "openapi_sha256": "b344fd644a8a3e876d78fe34be252b9440059215c70f5e7e3c29200080aaeb1e",
+  "operation_count": 447,
   "product": "nulara",
   "security_scheme": "NularaPersonalAccessToken"
 }
