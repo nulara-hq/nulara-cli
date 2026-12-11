@@ -60,9 +60,12 @@ jobs:
             --output-file "evidence/nulara-${version}-sbom.cdx.json"
           (cd dist && shasum -a 256 nulara-* > ../evidence/SHA256SUMS)
 
+      # A consumer installs the evidence without this checkout's [tool.uv]
+      # settings, which uv pip would otherwise read from pyproject.toml.
       - name: Smoke the wheel installed offline from verified hashes
         env:
           UV_CACHE_DIR: ${{ runner.temp }}/install-cache
+          UV_NO_CONFIG: "1"
           UV_TOOL_DIR: ${{ runner.temp }}/tools
           UV_TOOL_BIN_DIR: ${{ runner.temp }}/bin
         run: |
