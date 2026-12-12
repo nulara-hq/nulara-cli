@@ -68,8 +68,13 @@ jobs:
           UV_NO_CONFIG: "1"
           UV_TOOL_DIR: ${{ runner.temp }}/tools
           UV_TOOL_BIN_DIR: ${{ runner.temp }}/bin
+        # --no-config: the evidence alone must install, as it does for a user.
+        # Run from the checkout, `uv pip` would also read pyproject.toml's
+        # [tool.uv] constraint-dependencies (`filelock>=4.3.0`, a lock-time
+        # floor) and reject that unpinned line under --require-hashes.
+        # `uv tool install` already ignores project configuration.
         run: |
-          uv pip install --require-hashes --only-binary :all: \
+          uv pip install --no-config --require-hashes --only-binary :all: \
             --python 3.14 \
             --target "$RUNNER_TEMP/dependency-verification" \
             --requirements evidence/nulara-*-requirements.txt

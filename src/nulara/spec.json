@@ -4331,6 +4331,315 @@
       "name": "billing",
       "operations": [
         {
+          "body": {
+            "content_type": "application/json",
+            "properties": [],
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "comment": {
+                      "anyOf": [
+                        {
+                          "maxLength": 500,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "feedback": {
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "unused",
+                            "too_expensive",
+                            "missing_features",
+                            "too_complex",
+                            "low_quality",
+                            "switched_service",
+                            "customer_service",
+                            "other"
+                          ],
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "structured": false
+          },
+          "dangerous": true,
+          "description": "Cancel a Stripe subscription at the end of its period.\n\nThe plan stays until then; nothing is refunded or invoiced. The optional\nreason and comment go to Stripe as the cancellation's details.",
+          "method": "POST",
+          "name": "cancel-workspace-subscription",
+          "operation_id": "cancel_workspace_subscription",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/cancellation",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Cancel Workspace Subscription"
+        },
+        {
+          "body": {
+            "content_type": "application/json",
+            "properties": [
+              {
+                "argument": "plan",
+                "description": null,
+                "name": "plan",
+                "option": "plan",
+                "required": true,
+                "schema": {
+                  "kind": "enum",
+                  "nullable": false,
+                  "values": [
+                    "Starter",
+                    "Pro",
+                    "Max",
+                    "Ultra"
+                  ]
+                },
+                "sensitive": false
+              },
+              {
+                "argument": "interval",
+                "description": "Billing cycle interval.",
+                "name": "interval",
+                "option": "interval",
+                "required": true,
+                "schema": {
+                  "kind": "enum",
+                  "nullable": false,
+                  "values": [
+                    "MONTHLY",
+                    "YEARLY"
+                  ]
+                },
+                "sensitive": false
+              },
+              {
+                "argument": "proration_date",
+                "description": null,
+                "name": "proration_date",
+                "option": "proration-date",
+                "required": false,
+                "schema": {
+                  "format": "date-time",
+                  "kind": "string",
+                  "nullable": true
+                },
+                "sensitive": false
+              }
+            ],
+            "required": true,
+            "schema": {
+              "properties": {
+                "interval": {
+                  "enum": [
+                    "MONTHLY",
+                    "YEARLY"
+                  ],
+                  "type": "string"
+                },
+                "plan": {
+                  "enum": [
+                    "Starter",
+                    "Pro",
+                    "Max",
+                    "Ultra"
+                  ],
+                  "type": "string"
+                },
+                "proration_date": {
+                  "anyOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "plan",
+                "interval"
+              ],
+              "type": "object"
+            },
+            "structured": true
+          },
+          "dangerous": true,
+          "description": "Switch a Stripe subscription to another self-serve plan or interval.\n\nProrated and invoiced at once; it applies only once that invoice is paid\n(402).",
+          "method": "PATCH",
+          "name": "change-workspace-plan",
+          "operation_id": "change_workspace_plan",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/plan",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Change Workspace Plan"
+        },
+        {
+          "body": {
+            "content_type": "application/json",
+            "properties": [
+              {
+                "argument": "plan",
+                "description": null,
+                "name": "plan",
+                "option": "plan",
+                "required": true,
+                "schema": {
+                  "kind": "enum",
+                  "nullable": false,
+                  "values": [
+                    "Starter",
+                    "Pro",
+                    "Max",
+                    "Ultra"
+                  ]
+                },
+                "sensitive": false
+              },
+              {
+                "argument": "interval",
+                "description": "Billing cycle interval.",
+                "name": "interval",
+                "option": "interval",
+                "required": true,
+                "schema": {
+                  "kind": "enum",
+                  "nullable": false,
+                  "values": [
+                    "MONTHLY",
+                    "YEARLY"
+                  ]
+                },
+                "sensitive": false
+              },
+              {
+                "argument": "seats",
+                "description": null,
+                "name": "seats",
+                "option": "seats",
+                "required": true,
+                "schema": {
+                  "format": null,
+                  "kind": "integer",
+                  "minimum": 1.0,
+                  "nullable": false
+                },
+                "sensitive": false
+              }
+            ],
+            "required": true,
+            "schema": {
+              "properties": {
+                "interval": {
+                  "enum": [
+                    "MONTHLY",
+                    "YEARLY"
+                  ],
+                  "type": "string"
+                },
+                "plan": {
+                  "enum": [
+                    "Starter",
+                    "Pro",
+                    "Max",
+                    "Ultra"
+                  ],
+                  "type": "string"
+                },
+                "seats": {
+                  "minimum": 1.0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "plan",
+                "interval",
+                "seats"
+              ],
+              "type": "object"
+            },
+            "structured": true
+          },
+          "dangerous": true,
+          "description": "Start a Stripe Checkout for a self-serve plan, interval and seat count.\n\nOnly the owner of a workspace without a running contract (trial, expired\ntrial or ended contract) can book. Returns the Checkout URL.",
+          "method": "POST",
+          "name": "create-workspace-checkout-session",
+          "operation_id": "create_workspace_checkout_session",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/checkout-session",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Create Workspace Checkout Session"
+        },
+        {
+          "body": {
+            "content_type": "application/json",
+            "properties": [],
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "flow": {
+                      "anyOf": [
+                        {
+                          "const": "payment_method_update",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "structured": false
+          },
+          "dangerous": true,
+          "description": "Open the Stripe customer portal: payment method, invoices, billing\ndetails and cancellation at the period end.\n\nWith `flow` `payment_method_update` it opens on adding a payment method\nalone, which becomes the one renewals charge, and returns once it is saved.",
+          "method": "POST",
+          "name": "create-workspace-portal-session",
+          "operation_id": "create_workspace_portal_session",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/portal-session",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Create Workspace Portal Session"
+        },
+        {
           "body": null,
           "dangerous": false,
           "description": "Credit balance overview for the current user in their default workspace.",
@@ -4348,6 +4657,21 @@
         {
           "body": null,
           "dangerous": false,
+          "description": "The published standard plans, as the public pricing page offers them.\n\nThe billing page picks a plan and interval to book from it; `null` until a\npricing release is published.",
+          "method": "GET",
+          "name": "get-pricing",
+          "operation_id": "get_billing_pricing",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/pricing",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Get Billing Pricing"
+        },
+        {
+          "body": null,
+          "dangerous": false,
           "description": "Subscription and plan overview for the current workspace.",
           "method": "GET",
           "name": "get-workspace",
@@ -4359,6 +4683,144 @@
             "application/json"
           ],
           "summary": "Get Workspace Billing"
+        },
+        {
+          "body": null,
+          "dangerous": false,
+          "description": "Preview what a plan, interval or seat change of a Stripe subscription\nwould invoice today, and what each period costs after it.\n\nEach parameter left out keeps the booked value. Send the answer's\n`proration_date` with the change (`PATCH /workspace/plan` or\n`/workspace/seats`) so it charges what was shown.",
+          "method": "GET",
+          "name": "get-workspace-change-preview",
+          "operation_id": "get_workspace_change_preview",
+          "pagination": null,
+          "parameters": [
+            {
+              "argument": "plan",
+              "description": null,
+              "location": "query",
+              "name": "plan",
+              "option": "plan",
+              "required": false,
+              "schema": {
+                "kind": "enum",
+                "nullable": true,
+                "values": [
+                  "Starter",
+                  "Pro",
+                  "Max",
+                  "Ultra"
+                ]
+              }
+            },
+            {
+              "argument": "interval",
+              "description": null,
+              "location": "query",
+              "name": "interval",
+              "option": "interval",
+              "required": false,
+              "schema": {
+                "kind": "enum",
+                "nullable": true,
+                "values": [
+                  "MONTHLY",
+                  "YEARLY"
+                ]
+              }
+            },
+            {
+              "argument": "seats",
+              "description": null,
+              "location": "query",
+              "name": "seats",
+              "option": "seats",
+              "required": false,
+              "schema": {
+                "format": null,
+                "kind": "integer",
+                "minimum": 1,
+                "nullable": true
+              }
+            }
+          ],
+          "path": "/billing/workspace/change-preview",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Get Workspace Change Preview"
+        },
+        {
+          "body": null,
+          "dangerous": false,
+          "description": "The payment method a Stripe subscription's renewal charges; `null` if\nnone is on file.",
+          "method": "GET",
+          "name": "get-workspace-payment-method",
+          "operation_id": "get_workspace_payment_method",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/payment-method",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Get Workspace Payment Method"
+        },
+        {
+          "body": null,
+          "dangerous": false,
+          "description": "The workspace's issued Stripe invoices, newest first, at most 24.",
+          "method": "GET",
+          "name": "list-workspace-invoices",
+          "operation_id": "list_workspace_invoices",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/invoices",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "List Workspace Invoices"
+        },
+        {
+          "body": null,
+          "dangerous": true,
+          "description": "Take back a Stripe subscription's scheduled cancellation while it runs.",
+          "method": "DELETE",
+          "name": "resume-workspace-subscription",
+          "operation_id": "resume_workspace_subscription",
+          "pagination": null,
+          "parameters": [],
+          "path": "/billing/workspace/cancellation",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Resume Workspace Subscription"
+        },
+        {
+          "body": null,
+          "dangerous": true,
+          "description": "Mirror the subscription of a completed Checkout on the return from it.\n\nThe webhook does the same; this spares the billing page the wait for it.",
+          "method": "POST",
+          "name": "sync-workspace-checkout-session",
+          "operation_id": "sync_workspace_checkout_session",
+          "pagination": null,
+          "parameters": [
+            {
+              "argument": "session_id",
+              "description": null,
+              "location": "path",
+              "name": "session_id",
+              "option": "session-id",
+              "required": true,
+              "schema": {
+                "format": null,
+                "kind": "string",
+                "nullable": false
+              }
+            }
+          ],
+          "path": "/billing/workspace/checkout-session/{session_id}/sync",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Sync Workspace Checkout Session"
         },
         {
           "body": {
@@ -4434,10 +4896,10 @@
                 "sensitive": false
               },
               {
-                "argument": "expected_seat_price_minor",
+                "argument": "expected_seat_price_minor_units",
                 "description": null,
-                "name": "expected_seat_price_minor",
-                "option": "expected-seat-price-minor",
+                "name": "expected_seat_price_minor_units",
+                "option": "expected-seat-price-minor-units",
                 "required": true,
                 "schema": {
                   "exclusiveMinimum": 0.0,
@@ -4477,6 +4939,19 @@
                   ]
                 },
                 "sensitive": false
+              },
+              {
+                "argument": "proration_date",
+                "description": null,
+                "name": "proration_date",
+                "option": "proration-date",
+                "required": false,
+                "schema": {
+                  "format": "date-time",
+                  "kind": "string",
+                  "nullable": true
+                },
+                "sensitive": false
               }
             ],
             "required": true,
@@ -4498,14 +4973,25 @@
                   ],
                   "type": "string"
                 },
-                "expected_seat_price_minor": {
+                "expected_seat_price_minor_units": {
                   "exclusiveMinimum": 0.0,
                   "type": "integer"
+                },
+                "proration_date": {
+                  "anyOf": [
+                    {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
                 "approved_seats",
-                "expected_seat_price_minor",
+                "expected_seat_price_minor_units",
                 "expected_currency",
                 "expected_interval"
               ],
@@ -4514,7 +5000,7 @@
             "structured": true
           },
           "dangerous": true,
-          "description": "Change the number of seats the owner has approved for membership.",
+          "description": "Change the number of seats the owner has approved for membership.\n\nFor a Stripe subscription this changes the quantity Stripe bills, prorated\nand invoiced at once; it applies only once that invoice is paid (402).",
           "method": "PATCH",
           "name": "update-workspace-seats",
           "operation_id": "update_workspace_seats",
@@ -24836,6 +25322,93 @@
           "summary": "Get Passport Publication"
         },
         {
+          "body": null,
+          "dangerous": false,
+          "description": "Get the passport publication of one exact subject, or null while it has none.\n\nA product carries a passport without a record, one per record, and one per\nitem, so a page of the product's publications can miss the one a surface\nstands for. The subject is unique per workspace, so this answers exactly.\nA subject without a passport is the usual state of a new one, so it is a\nsuccessful `null`; only an unknown product or item fails.",
+          "method": "GET",
+          "name": "get-by-subject",
+          "operation_id": "get_passport_publication_by_subject",
+          "pagination": null,
+          "parameters": [
+            {
+              "argument": "subject_level",
+              "description": null,
+              "location": "query",
+              "name": "subject_level",
+              "option": "subject-level",
+              "required": true,
+              "schema": {
+                "kind": "enum",
+                "nullable": false,
+                "values": [
+                  "product",
+                  "batch",
+                  "item"
+                ]
+              }
+            },
+            {
+              "argument": "product_id",
+              "description": null,
+              "location": "query",
+              "name": "product_id",
+              "option": "product-id",
+              "required": false,
+              "schema": {
+                "format": "uuid",
+                "kind": "string",
+                "nullable": true
+              }
+            },
+            {
+              "argument": "item_id",
+              "description": null,
+              "location": "query",
+              "name": "item_id",
+              "option": "item-id",
+              "required": false,
+              "schema": {
+                "format": "uuid",
+                "kind": "string",
+                "nullable": true
+              }
+            },
+            {
+              "argument": "batch_number",
+              "description": null,
+              "location": "query",
+              "name": "batch_number",
+              "option": "batch-number",
+              "required": false,
+              "schema": {
+                "format": null,
+                "kind": "string",
+                "maxLength": 255,
+                "minLength": 1,
+                "nullable": true
+              }
+            },
+            {
+              "argument": "record_id",
+              "description": "The record the passport was published from. Required for a passport published from a record; omit it only for one published without a record, otherwise the passport is not found.",
+              "location": "query",
+              "name": "record_id",
+              "option": "record-id",
+              "required": false,
+              "schema": {
+                "format": "uuid",
+                "kind": "string",
+                "nullable": true
+              }
+            }
+          ],
+          "path": "/passport-publications/by-subject",
+          "response_content_types": [
+            "application/json"
+          ],
+          "summary": "Get Passport Publication By Subject"
+        },
+        {
           "body": {
             "content_type": "application/json",
             "properties": [
@@ -41674,8 +42247,8 @@
       ]
     }
   ],
-  "openapi_sha256": "6156f4be6d6f9fe39f15c748d29388ff0e57d739f4c6e27067da8717f4d1c66a",
-  "operation_count": 446,
+  "openapi_sha256": "57c4f28668436e4566f5791fdbfc59882d926cb5685f25b83f5d87fe607b8075",
+  "operation_count": 457,
   "product": "nulara",
   "security_scheme": "NularaPersonalAccessToken"
 }
