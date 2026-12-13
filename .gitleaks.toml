@@ -1,0 +1,56 @@
+# Gitleaks config for the Nulara CLI repository.
+#
+# Read by the root monorepo's submodule hooks (xiii-hq/platform
+# .husky/submodule/pre-commit and pre-push), which scan each repository with
+# its own config, as a product repository's CI does. Scoped to the tokens this
+# code handles: the CLI signs in with a personal access token or a login whose
+# refresh token it stores (xiii_cli_core/config.py). It never sees a mobile
+# app session, so that rule of the products is not here.
+#
+# Run locally:
+#   gitleaks git --config=.gitleaks.toml .
+#
+# Reference: https://github.com/gitleaks/gitleaks/blob/master/config/gitleaks.toml
+
+[extend]
+useDefault = true
+
+[[rules]]
+# Product personal access token: `<product>_sk_<24 hex locator>_<43 urlsafe>`,
+# minted in core_backend/auth/controllers/api_key.py and read by the CLI from
+# `<PRODUCT>_API_TOKEN`. No upstream ruleset knows our prefix.
+id = "xiii-product-pat"
+description = "A XIII Platform product personal access token (<product>_sk_...) committed directly"
+regex = '''[a-z][a-z0-9]{2,15}_sk_[0-9a-f]{24}_[A-Za-z0-9_-]{43}'''
+keywords = ["_sk_"]
+
+[[rules]]
+# CLI login refresh token: `<product>_rt_<43 urlsafe>`, minted by
+# core_backend/auth/controllers/cli_auth.py and stored by the CLI after a
+# login. It outlives the hour-long bearer token it renews. Fixed-length
+# secret, so prose naming the prefix never matches.
+id = "xiii-product-cli-refresh-token"
+description = "A XIII Platform product CLI refresh token (<product>_rt_...) committed directly"
+regex = '''[a-z][a-z0-9]{2,15}_rt_[A-Za-z0-9_-]{43}'''
+keywords = ["_rt_"]
+
+[[allowlists]]
+description = "Known-safe content in this repository"
+paths = [
+  # uv lockfiles carry public PyPI sha256 wheel hashes that trip the default
+  # square-access-token rule.
+  '''uv\.lock$''',
+]
+
+[[allowlists]]
+description = "Content checksums that are assigned to a self-describing key"
+regexTarget = "match"
+regexes = [
+  # `openapi_sha256` in a generated command spec is the SHA-256 digest of the
+  # canonical OpenAPI document, written by xiii_cli_core/openapi.py so a stale
+  # spec is detected. A content checksum, not a credential, but 64 hex
+  # characters behind an assignment read as one to the generic-api-key rule.
+  # Pinned to the field name and the exact digest shape, so the rest of the
+  # spec stays scanned.
+  '''openapi_sha256"\s*:\s*"[0-9a-f]{64}"''',
+]
