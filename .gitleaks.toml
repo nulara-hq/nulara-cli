@@ -16,6 +16,15 @@
 useDefault = true
 
 [[rules]]
+# A PEM private key header, as in the platform's and the products' configs.
+# The default `private-key` rule needs at least 64 characters of key and the
+# end line, so a truncated key passes it; this rule catches the header alone.
+id = "private-key-block"
+description = "A PEM-formatted private key committed directly"
+regex = '''-----BEGIN (RSA |DSA |EC |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY-----'''
+keywords = ["PRIVATE KEY"]
+
+[[rules]]
 # Product personal access token: `<product>_sk_<24 hex locator>_<43 urlsafe>`,
 # minted in core_backend/auth/controllers/api_key.py and read by the CLI from
 # `<PRODUCT>_API_TOKEN`. No upstream ruleset knows our prefix.
